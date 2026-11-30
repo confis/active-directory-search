@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הפקת אירוע ארנון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+  :root{
+    --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f1eef8;
+    --fg:#1e1a2b; --muted:#6a6379; --faint:#938ca6;
+    --brand:#3a2e79; --brand-ink:#2a2059; --brand-soft:#eceaf6;
+    --accent:#b0763a; --accent-soft:#f6ecdf;
+    --border:#e3dfec; --border-strong:#cfc9dd;
+    --ok:#2f7d55; --warn:#9a6b12; --warn-soft:#f7eed6;
+    --ring:#6b5bc2;
+    --radius:14px; --radius-sm:9px;
+    --shadow:0 1px 2px rgba(30,20,50,.04), 0 10px 30px rgba(40,25,80,.06);
+    --f-display:"Frank Ruhl Libre",Georgia,"Times New Roman",serif;
+    --f-body:"Heebo","Segoe UI",system-ui,sans-serif;
+    --f-logo:"Cormorant Garamond",Georgia,serif;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --bg:#14111d; --surface:#1d1930; --surface-2:#241f3a;
+    --fg:#ece9f4; --muted:#a79fbb; --faint:#7a7291;
+    --brand:#a596ea; --brand-ink:#c2b7f3; --brand-soft:#262036;
+    --accent:#d99f61; --accent-soft:#2c2335;
+    --border:#332c48; --border-strong:#473d63;
+    --ok:#6fcf97; --warn:#e2b55e; --warn-soft:#352c1c;
+    --ring:#8f7fe0;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 34px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14111d; --surface:#1d1930; --surface-2:#241f3a;
+    --fg:#ece9f4; --muted:#a79fbb; --faint:#7a7291;
+    --brand:#a596ea; --brand-ink:#c2b7f3; --brand-soft:#262036;
+    --accent:#d99f61; --accent-soft:#2c2335;
+    --border:#332c48; --border-strong:#473d63;
+    --ok:#6fcf97; --warn:#e2b55e; --warn-soft:#352c1c;
+    --ring:#8f7fe0;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 34px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--fg);font-family:var(--f-body);line-height:1.55;font-size:15.5px;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+  .app{min-height:100%}
+  .wrap{width:100%;max-width:880px;margin-inline:auto;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));}
+  h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;font-weight:700;letter-spacing:-.01em}
+  p{margin:0}
+  a{color:var(--accent)}
+  .hero{position:relative;color:#f4f1ea;overflow:hidden;
+    background:linear-gradient(145deg,var(--brand-ink) 0%,var(--brand) 60%,#4a3c8f 100%);}
+  .hero-inner{padding-block:2.1rem;position:relative;z-index:1}
+  .hero::after{content:"";position:absolute;inset:auto -10% -60% auto;width:440px;height:440px;border-radius:50%;
+    background:radial-gradient(circle,rgba(176,118,58,.38),transparent 65%);z-index:0}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1.3rem}
+  .hdr-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+  .brandmark{display:flex;align-items:center;gap:12px}
+  .sunburst{flex:0 0 auto;display:block}
+  .bm-text{display:flex;flex-direction:column;line-height:1}
+  .bm-main{font-family:var(--f-logo);font-weight:700;letter-spacing:.3em;font-size:1.55rem;color:#f4f1ea;padding-inline-start:.3em}
+  .bm-rule{height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:4px 0}
+  .bm-sub{font-family:var(--f-logo);font-weight:600;letter-spacing:.2em;font-size:.6rem;color:#dcb27f;text-align:center}
+  .theme-btn{appearance:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);
+    color:#f4f1ea;border-radius:999px;padding:.4rem .8rem;font:inherit;font-size:.82rem;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .theme-btn:hover{background:rgba(255,255,255,.16)}
+  .hero h1{font-size:clamp(1.8rem,5.5vw,2.7rem);line-height:1.1}
+  .hero .sub{margin-top:.7rem;max-width:56ch;color:rgba(244,241,234,.85);font-size:1rem}
+  .hero .eyebrow{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:#dcb27f;font-weight:600;margin-bottom:.5rem}
+  main{padding-block:1.6rem 2.5rem;display:flex;flex-direction:column;gap:1.15rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card > .head{display:flex;gap:.85rem;align-items:flex-start;padding:1.05rem 1.15rem;border-bottom:1px solid var(--border);background:var(--surface)}
+  .card > .head .num{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);font-family:var(--f-display);font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+  .card > .head .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .card > .head h2{font-size:1.18rem}
+  .card > .head .hint{color:var(--muted);font-size:.86rem}
+  .card > .body{padding:1.1rem 1.15rem;display:flex;flex-direction:column;gap:1rem}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem}
+  .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .field{display:flex;flex-direction:column;gap:.34rem;min-width:0}
+  .field.full{grid-column:1/-1}
+  label.lbl{font-size:.86rem;font-weight:600;color:var(--fg);display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+  .req{color:var(--accent);font-weight:700}
+  .note{font-size:.78rem;color:var(--faint);font-weight:500}
+  .note2{font-size:.84rem;color:var(--muted)}
+  input,select,textarea{width:100%;font:inherit;font-size:.95rem;color:var(--fg);background:var(--surface);
+    border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:.56rem .7rem;transition:border-color .15s,box-shadow .15s}
+  textarea{resize:vertical;min-height:72px;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 22%,transparent)}
+  input:invalid:not(:placeholder-shown){border-color:#c0603f}
+  select{cursor:pointer}
+  .choices{display:flex;flex-wrap:wrap;gap:.5rem}
+  .pill{display:flex;align-items:center;gap:.5rem;border:1px solid var(--border-strong);border-radius:999px;
+    padding:.46rem .85rem;cursor:pointer;background:var(--surface);font-size:.9rem;user-select:none;transition:.15s}
+  .pill:hover{border-color:var(--ring)}
+  .pill input{width:auto;margin:0;accent-color:var(--brand)}
+  .pill:has(input:checked){background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
+  .dim{display:inline-block;font-family:var(--f-body);font-size:.95rem;font-weight:700;letter-spacing:.03em;
+    color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+    border-radius:7px;padding:.2rem .6rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .file{display:flex;flex-direction:column;gap:.4rem}
+  .file .drop{display:flex;align-items:center;gap:.7rem;border:1.5px dashed var(--border-strong);border-radius:var(--radius-sm);
+    padding:.65rem .8rem;background:var(--surface-2);cursor:pointer;transition:.15s}
+  .file .drop:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .file .drop .ic{flex:0 0 auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--brand);font-size:1rem}
+  .file .drop .txt{font-size:.88rem;color:var(--muted);min-width:0;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+  .file .drop .txt b{color:var(--fg);font-weight:600}
+  .file input[type=file]{display:none}
+  .file .names{font-size:.82rem;color:var(--ok);display:flex;flex-wrap:wrap;gap:.3rem .6rem;word-break:break-word}
+  .file .names:empty{display:none}
+  .items{display:flex;flex-direction:column;gap:.85rem}
+  .item{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);padding:.9rem;position:relative}
+  .item .item-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
+  .item .item-head .tag{font-size:.82rem;font-weight:700;color:var(--brand);font-family:var(--f-display);letter-spacing:.02em}
+  .del{appearance:none;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:8px;
+    width:30px;height:30px;cursor:pointer;font-size:1rem;line-height:1;display:grid;place-items:center}
+  .del:hover{color:#c0603f;border-color:#c0603f}
+  .add{appearance:none;align-self:flex-start;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand-ink);
+    border-radius:var(--radius-sm);padding:.55rem 1rem;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:.45rem}
+  .add:hover{background:var(--brand);color:#fff}
+  .screen{border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem;background:var(--surface-2)}
+  .screen .sh{display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;flex-wrap:wrap}
+  .screen .sh .ico{flex:0 0 auto;width:36px;height:36px;border-radius:7px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:1rem}
+  .screen .sh b{font-size:.98rem}
+  .screen .sh .dim{font-size:1.05rem;padding:.24rem .68rem}
+  .screens-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+  .subcard{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);padding:.9rem;display:flex;flex-direction:column;gap:.85rem}
+  .subcard > .sc-title{font-size:.95rem;font-weight:700;color:var(--brand-ink);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .subcard > .sc-title .dim{font-size:1.05rem}
+  .divider{height:1px;background:var(--border);margin:.1rem 0}
+  .reveal{display:flex;flex-direction:column;gap:1rem}
+  .actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:space-between;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem 1.15rem}
+  .actions .msg{font-size:.85rem;color:var(--muted)}
+  .btn{appearance:none;border:none;border-radius:var(--radius-sm);padding:.72rem 1.4rem;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn.primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(58,46,121,.28)}
+  .btn.primary:hover{background:var(--brand-ink)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--border-strong)}
+  .btn.ghost:hover{color:var(--fg);border-color:var(--ring)}
+  footer{padding-block:1.4rem 2rem;color:var(--faint);font-size:.82rem;text-align:center}
+  footer a{color:var(--faint);text-decoration:underline}
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(18,13,34,.55);backdrop-filter:blur(3px);
+    display:flex;align-items:flex-start;justify-content:center;padding:max(18px,env(safe-area-inset-top,0px)) 16px 24px;overflow:auto}
+  .sheet{width:100%;max-width:720px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:3vh}
+  .center-sheet{max-width:440px;text-align:center}
+  .sheet .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:1rem 1.15rem;border-bottom:1px solid var(--border)}
+  .sheet .sheet-head h2{font-size:1.25rem}
+  .sheet .sheet-body{padding:1.1rem 1.15rem;display:flex;flex-direction:column;gap:.85rem}
+  .sheet .banner{display:flex;gap:.6rem;align-items:flex-start;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);
+    color:var(--warn);border-radius:var(--radius-sm);padding:.7rem .85rem;font-size:.85rem;line-height:1.5}
+  #summaryText{min-height:46vh;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.82rem;line-height:1.6;white-space:pre;direction:rtl}
+  .sheet .sheet-foot{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end;padding:0 1.15rem 1.15rem}
+  .spinner{width:42px;height:42px;border-radius:50%;border:4px solid var(--brand-soft);border-top-color:var(--brand);animation:spin 1s linear infinite;margin:0 auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .progress{height:8px;border-radius:999px;background:var(--brand-soft);overflow:hidden}
+  .progress > i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+  .success-ic{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:2rem;margin:0 auto}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:70;
+    background:var(--brand-ink);color:#fff;padding:.7rem 1.2rem;border-radius:999px;font-size:.9rem;font-weight:600;
+    box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:560px){
+    .grid,.grid.three,.screens-grid{grid-template-columns:1fr}
+    .hero h1{font-size:2rem}
+    .actions{flex-direction:column;align-items:stretch}
+    .actions .btn{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" dir="rtl" lang="he">
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div class="brandrow">
+        <div class="brandmark" id="brandmark">
+          <svg class="sunburst" id="sunburst" viewBox="-50 -50 100 100" width="40" height="40" aria-hidden="true"></svg>
+          <div class="bm-text">
+            <span class="bm-main">ARNON</span>
+            <span class="bm-rule"></span>
+            <span class="bm-sub">ARNON, TADMOR-LEVY</span>
+          </div>
+        </div>
+        <div class="hdr-btns">
+          <button type="button" class="theme-btn" id="langBtn"><span>🌐</span><span id="langLbl">English</span></button>
+          <button type="button" class="theme-btn" id="themeBtn"><span id="themeIcon">◐</span><span id="themeLbl">מצב כהה</span></button>
+        </div>
+      </div>
+      <div class="eyebrow" data-i18n="eyebrow">טופס הפקת אירוע</div>
+      <h1 data-i18n="h1">בואו נתכנן את האירוע שלכם</h1>
+      <p class="sub" data-i18n="sub">מלאו את פרטי האירוע, הדוברים, המצגות והתוכן למסכים, וההגדרות הטכניות. כל השדות פתוחים לשינוי בין אירוע לאירוע — מלאו רק את מה שרלוונטי עבורכם, ובסוף ההגשה תישלח ישירות אלינו.</p>
+    </div>
+  </header>
+
+  <form id="eventForm" novalidate>
+    <main class="wrap">
+
+      <section class="card">
+        <div class="head"><div class="num">1</div><div class="t"><h2 data-i18n="s1">פרטי האירוע</h2><div class="hint" data-i18n="s1h">המידע הבסיסי שעוזר לנו להיערך מראש</div></div></div>
+        <div class="body">
+          <div class="grid">
+            <div class="field full"><label class="lbl"><span data-i18n="f_evName">שם האירוע</span> <span class="req">*</span></label><input id="evName" required data-ph="ph_evName" placeholder="לדוגמה: כנס לקוחות שנתי"></div>
+            <div class="field"><label class="lbl"><span data-i18n="f_org">שם הארגון / הלקוח</span> <span class="req">*</span></label><input id="orgName" required data-ph="ph_org" placeholder="שם החברה"></div>
+            <div class="field"><label class="lbl" data-i18n="f_evType">סוג האירוע</label>
+              <select id="evType">
+                <option value="" data-i18n="opt_choose">בחרו…</option>
+                <option value="ev_conf" data-i18n="ev_conf">כנס</option>
+                <option value="ev_lecture" data-i18n="ev_lecture">הרצאה</option>
+                <option value="ev_launch" data-i18n="ev_launch">השקת מוצר</option>
+                <option value="ev_panel" data-i18n="ev_panel">פאנל / שיח</option>
+                <option value="ev_training" data-i18n="ev_training">הכשרה / סדנה</option>
+                <option value="ev_ceremony" data-i18n="ev_ceremony">טקס</option>
+                <option value="ev_board" data-i18n="ev_board">ישיבת הנהלה</option>
+                <option value="ev_customer" data-i18n="ev_customer">אירוע לקוחות</option>
+                <option value="ev_other" data-i18n="ev_other">אחר</option>
+              </select>
+            </div>
+            <div class="field"><label class="lbl"><span data-i18n="f_contact">איש קשר</span> <span class="req">*</span></label><input id="contactName" required data-ph="ph_fullname" placeholder="שם מלא"></div>
+            <div class="field"><label class="lbl"><span data-i18n="f_phone">טלפון</span> <span class="req">*</span></label><input id="contactPhone" type="tel" inputmode="tel" required placeholder="050-0000000"></div>
+            <div class="field"><label class="lbl" data-i18n="f_email">אימייל</label><input id="contactMail" type="email" placeholder="name@company.com"></div>
+            <div class="field"><label class="lbl"><span data-i18n="f_date">תאריך האירוע</span> <span class="req">*</span></label><input id="evDate" type="date" required></div>
+            <div class="field"><label class="lbl" data-i18n="f_arrive">שעת הגעת צוות / התכנסות</label><input id="tArrive" type="time"></div>
+            <div class="field"><label class="lbl" data-i18n="f_start">שעת התחלה</label><input id="tStart" type="time"></div>
+            <div class="field"><label class="lbl"><span data-i18n="f_end">שעת סיום משוערת</span> <span class="note" data-i18n="n_until21">עד 21:00</span></label><input id="tEnd" type="time" max="21:00"></div>
+            <div class="field"><label class="lbl" data-i18n="f_guests">מספר משתתפים משוער</label><input id="guests" type="number" min="0" inputmode="numeric" data-ph="ph_guests" placeholder="לדוגמה: 80"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head"><div class="num">2</div><div class="t"><h2 data-i18n="s2">חללים</h2><div class="hint" data-i18n="s2h">באילו חללים תעשו שימוש וכיצד לסדר אותם</div></div></div>
+        <div class="body">
+          <div class="field">
+            <label class="lbl" data-i18n="f_spaces">חללים נדרשים</label>
+            <div class="choices">
+              <label class="pill"><input type="checkbox" id="useHall" checked><span data-i18n="pill_hall">אולם האירועים · 4 מסכים</span></label>
+              <label class="pill"><input type="checkbox" id="useLobby" checked><span data-i18n="pill_lobby">לובי · טלוויזיה + מסך אנכי</span></label>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="field"><label class="lbl" data-i18n="f_seating">סידור ישיבה באולם</label>
+              <select id="seating">
+                <option value="" data-i18n="opt_choose">בחרו…</option>
+                <option value="seat_theater" data-i18n="seat_theater">תיאטרון (שורות)</option>
+                <option value="seat_classroom" data-i18n="seat_classroom">כיתה (שולחנות)</option>
+                <option value="seat_u" data-i18n="seat_u">פרסה / U</option>
+                <option value="seat_stand" data-i18n="seat_stand">עמידה / קוקטייל</option>
+                <option value="seat_other" data-i18n="seat_other">אחר</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head"><div class="num">3</div><div class="t"><h2 data-i18n="s3">דוברים ומצגות</h2><div class="hint" data-i18n="s3h">הוסיפו שורה לכל דובר — לפי הסדר המתוכנן</div></div></div>
+        <div class="body">
+          <div class="items" id="speakerList"></div>
+          <button type="button" class="add" id="addSpeaker" data-i18n="btn_addSpeaker">＋ הוספת דובר</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head"><div class="num">4</div><div class="t"><h2 data-i18n="s4">תוכן ומדיה למסכים</h2><div class="hint" data-i18n="s4h">6 מסכים: 4 באולם (16:9), טלוויזיה בלובי (16:9) ומסך אנכי בלובי (823×1080)</div></div></div>
+        <div class="body">
+          <div class="field">
+            <label class="lbl" data-i18n="f_mediaMode">איך לנהל את התוכן?</label>
+            <div class="choices">
+              <label class="pill"><input type="radio" name="mediaMode" value="unified" id="modeUnified" checked><span data-i18n="mode_uni">תוכן אחיד לכל המסכים</span></label>
+              <label class="pill"><input type="radio" name="mediaMode" value="per" id="modePer"><span data-i18n="mode_per">תוכן נפרד לכל מסך</span></label>
+            </div>
+            <span class="note2" data-i18n="media_note">גם בתוכן אחיד — המסך האנכי בלובי מקבל נכס ייעודי, כי יחס הממדים שלו שונה.</span>
+          </div>
+          <div class="field full"><label class="lbl" data-i18n="f_welcome">טקסט מסך פתיחה / "ברוכים הבאים"</label>
+            <input id="welcomeText" data-ph="ph_welcome" placeholder='לדוגמה: ברוכים הבאים · כנס הלקוחות 2026'></div>
+          <div class="reveal" id="unifiedMedia">
+            <div class="subcard">
+              <div class="sc-title"><span data-i18n="uni_title">נכסים למסכי 16:9 (4 מסכי אולם + טלוויזיית לובי)</span> <span class="dim">16:9</span></div>
+              <div class="file"><label class="lbl" for="uLogo" data-i18n="f_logo">לוגו / שקופית פתיחה</label>
+                <label class="drop" for="uLogo"><span class="ic">🏷️</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="dim">1920×1080</span></span></label>
+                <input type="file" id="uLogo" accept="image/*,.pdf" multiple><div class="names"></div></div>
+              <div class="file"><label class="lbl" for="uDeck" data-i18n="f_mainDeck">מצגת ראשית</label>
+                <label class="drop" for="uDeck"><span class="ic">📊</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="note2">PPTX / PDF / Keynote</span></span></label>
+                <input type="file" id="uDeck" accept=".pdf,.ppt,.pptx,.key"><div class="names"></div></div>
+              <div class="file"><label class="lbl" for="uLoop" data-i18n="f_loop">וידאו / לופ רקע (אופציונלי)</label>
+                <label class="drop" for="uLoop"><span class="ic">🎞️</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="note2">MP4</span> <span class="dim">16:9</span></span></label>
+                <input type="file" id="uLoop" accept="video/*"><div class="names"></div></div>
+            </div>
+            <div class="subcard">
+              <div class="sc-title"><span data-i18n="uni_portrait">מסך אנכי בלובי</span> <span class="dim">823×1080</span></div>
+              <div class="file"><label class="lbl" for="uPortrait" data-i18n="f_portraitAsset">נכס אנכי (תמונה / וידאו)</label>
+                <label class="drop" for="uPortrait"><span class="ic">📱</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="dim">823×1080</span></span></label>
+                <input type="file" id="uPortrait" accept="image/*,video/*"><div class="names"></div></div>
+              <div class="field"><label class="lbl" data-i18n="f_portraitNote">הערה למסך האנכי</label><input id="uPortraitNote" data-ph="ph_portraitNote" placeholder="תוכן, טקסט או הנחיה"></div>
+            </div>
+            <div class="field full"><label class="lbl" data-i18n="f_mediaNotes">הערות כלליות למדיה</label><textarea id="uNote" data-ph="ph_mediaNotes" placeholder="סדר הצגה, מעברים, מתי להחליף שקופית וכו׳"></textarea></div>
+          </div>
+          <div class="reveal" id="perMedia" hidden>
+            <div class="screens-grid" id="screensGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head"><div class="num">5</div><div class="t"><h2 data-i18n="s5">שמע, מיקרופונים ומוזיקה</h2><div class="hint" data-i18n="s5h">זמין במקום: 8 מיקרופוני יד · 2 מיקרופוני דש (מדונות) · קליקר למצגות</div></div></div>
+        <div class="body">
+          <div class="grid three">
+            <div class="field"><label class="lbl"><span data-i18n="f_handheld">מיקרופוני יד</span> <span class="note" data-i18n="n_upto8">(עד 8)</span></label><input id="micHand" type="number" min="0" max="8" value="2" inputmode="numeric"></div>
+            <div class="field"><label class="lbl"><span data-i18n="f_lav">מיקרופוני דש / מדונה</span> <span class="note" data-i18n="n_upto2">(עד 2)</span></label><input id="micLav" type="number" min="0" max="2" value="0" inputmode="numeric"></div>
+            <div class="field"><label class="lbl" data-i18n="f_podium">פודיום</label>
+              <select id="podium"><option value="pod_req" data-i18n="pod_req">נדרש</option><option value="pod_no" data-i18n="pod_no">לא נדרש</option></select></div>
+          </div>
+          <div class="field">
+            <label class="lbl" data-i18n="f_accessories">אביזרי מצגת</label>
+            <div class="choices">
+              <label class="pill"><input type="checkbox" id="clicker" checked><span data-i18n="pill_clicker">קליקר למעבר שקופיות</span></label>
+              <label class="pill"><input type="checkbox" id="confMon"><span data-i18n="pill_conf">מסך תצוגה חוזרת (Confidence) לדובר</span></label>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="field">
+            <div class="choices"><label class="pill"><input type="checkbox" id="music"><span data-i18n="pill_music">מוזיקת רקע</span></label></div>
+          </div>
+          <div class="reveal" id="musicBox" hidden>
+            <div class="subcard">
+              <div class="field"><label class="lbl" data-i18n="f_musicWhen">מתי להשמיע</label>
+                <div class="choices">
+                  <label class="pill"><input type="checkbox" name="musicWhen" value="mw_arrival"><span data-i18n="mw_arrival">כניסה / התכנסות</span></label>
+                  <label class="pill"><input type="checkbox" name="musicWhen" value="mw_breaks"><span data-i18n="mw_breaks">הפסקות</span></label>
+                  <label class="pill"><input type="checkbox" name="musicWhen" value="mw_exit"><span data-i18n="mw_exit">יציאה</span></label>
+                </div>
+              </div>
+              <div class="grid">
+                <div class="field"><label class="lbl" data-i18n="f_musicStyle">סגנון / אווירה</label><input id="musicStyle" data-ph="ph_musicStyle" placeholder="לדוגמה: לאונג׳ שקט, ג׳אז"></div>
+                <div class="field"><label class="lbl" data-i18n="f_musicLink">קישור לפלייליסט (Spotify / YouTube)</label><input id="musicLink" type="url" placeholder="https://"></div>
+              </div>
+              <div class="file"><label class="lbl" for="musicFile" data-i18n="f_musicFile">או העלאת קבצי מוזיקה</label>
+                <label class="drop" for="musicFile"><span class="ic">🎵</span><span class="txt"><b data-i18n="choose_files">בחרו קבצים</b> <span class="note2">MP3 / WAV</span></span></label>
+                <input type="file" id="musicFile" accept="audio/*" multiple><div class="names"></div></div>
+            </div>
+          </div>
+          <div class="field full"><label class="lbl" data-i18n="f_audioNotes">הערות שמע</label><textarea id="audioNote" data-ph="ph_audioNotes" placeholder="בקשות מיוחדות, חיבור למחשב נגינה, מיקום רמקולים וכו׳"></textarea></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head"><div class="num">6</div><div class="t"><h2 data-i18n="s6">זום / אירוע היברידי</h2><div class="hint" data-i18n="s6h">שידור והשתתפות מרחוק באולם</div></div></div>
+        <div class="body">
+          <div class="field">
+            <div class="choices"><label class="pill"><input type="checkbox" id="zoom"><span data-i18n="pill_zoom">נדרש זום / שידור מרחוק</span></label></div>
+          </div>
+          <div class="reveal" id="zoomBox" hidden>
+            <div class="grid">
+              <div class="field"><label class="lbl" data-i18n="f_zoomHost">מי מנהל את הזום</label>
+                <select id="zoomHost"><option value="zh_crew" data-i18n="zh_crew">הצוות שלכם (ארנון)</option><option value="zh_client" data-i18n="zh_client">אנחנו (הלקוח)</option></select></div>
+              <div class="field"><label class="lbl" data-i18n="f_remoteSp">מספר דוברים מרחוק</label><input id="zoomRemote" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+              <div class="field full"><label class="lbl" data-i18n="f_zoomLink">קישור לפגישת הזום</label><input id="zoomLink" type="url" placeholder="https://zoom.us/j/…"></div>
+            </div>
+            <div class="field">
+              <label class="lbl" data-i18n="f_broadcast">דרישות שידור</label>
+              <div class="choices">
+                <label class="pill"><input type="checkbox" name="zoomReq" value="zr_share"><span data-i18n="zr_share">שיתוף המצגת לזום</span></label>
+                <label class="pill"><input type="checkbox" name="zoomReq" value="zr_show"><span data-i18n="zr_show">הצגת משתתפי הזום באולם</span></label>
+                <label class="pill"><input type="checkbox" name="zoomReq" value="zr_record"><span data-i18n="zr_record">הקלטת המפגש</span></label>
+              </div>
+            </div>
+            <div class="field full"><label class="lbl" data-i18n="f_zoomNotes">הערות זום</label><textarea id="zoomNote" data-ph="ph_zoomNotes" placeholder="שעת פתיחת החדר, מנחה טכני, בדיקת חיבור מראש וכו׳"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head"><div class="num">7</div><div class="t"><h2 data-i18n="s7">תוכנית האירוע (לו״ז)</h2><div class="hint" data-i18n="s7h">אופציונלי — פירוט סדר היום לפי שעות</div></div></div>
+        <div class="body">
+          <div class="items" id="rowList"></div>
+          <button type="button" class="add" id="addRow" data-i18n="btn_addRow">＋ הוספת שורה ללו״ז</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="head"><div class="num">8</div><div class="t"><h2 data-i18n="s8">הערות ובקשות מיוחדות</h2><div class="hint" data-i18n="s8h">כל דבר נוסף שחשוב שנדע</div></div></div>
+        <div class="body">
+          <div class="field full"><textarea id="freeNotes" data-ph="ph_freeNotes" placeholder="דרישות הנגשה, תאורה, צילום, מיתוג נוסף, ספק חיצוני, רגישויות בזמנים — כתבו בחופשיות" style="min-height:120px"></textarea></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <div class="msg" id="actMsg" data-i18n="actMsg">בסיום הטופס, ההגשה והקבצים יישלחו ישירות אלינו.</div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <button type="button" class="btn ghost" id="resetBtn" data-i18n="btn_reset">איפוס טופס</button>
+          <button type="submit" class="btn primary" id="submitBtn" data-i18n="btn_submit">שליחת הטופס ▸</button>
+        </div>
+      </div>
+    </main>
+  </form>
+
+  <footer class="wrap">
+    <p data-i18n="footer">טופס הפקת אירוע · אולם ולובי ארנון. השדות נשמרים אוטומטית במכשיר שלכם עד לשליחה.</p>
+  </footer>
+</div>
+
+<div class="overlay" id="submitOverlay" hidden>
+  <div class="sheet center-sheet" style="padding:2rem 1.3rem">
+    <div class="spinner"></div>
+    <h2 id="subTitle" style="margin:1rem 0 .4rem" data-i18n="sub_saving">שומר את ההגשה…</h2>
+    <p class="note2" id="subMsg"></p>
+    <div class="progress" id="subProg" hidden style="margin-top:1rem"><i id="subBar"></i></div>
+  </div>
+</div>
+
+<div class="overlay" id="successOverlay" hidden>
+  <div class="sheet center-sheet" style="padding:2rem 1.3rem">
+    <div class="success-ic">✓</div>
+    <h2 style="margin:1rem 0 .4rem" data-i18n="success_title">ההגשה נשלחה!</h2>
+    <p class="note2" data-i18n="success_msg">תודה — קיבלנו את פרטי האירוע. נחזור אליכם לאישור.</p>
+    <p style="margin-top:.7rem;font-size:.85rem"><span data-i18n="success_ref">מספר אסמכתא</span>: <b id="refId"></b></p>
+    <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem">
+      <button class="btn ghost" id="copyFromSuccess" data-i18n="btn_copySummary">העתקת סיכום</button>
+      <button class="btn primary" id="newSubmission" data-i18n="btn_new">הגשה חדשה</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" dir="rtl">
+    <div class="sheet-head"><h2 data-i18n="sheet_title">סיכום האירוע</h2><button type="button" class="del" id="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <textarea id="summaryText" readonly></textarea>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn ghost" id="closeSheet2" data-i18n="btn_close">סגירה</button>
+      <button type="button" class="btn primary" id="copyBtn" data-i18n="btn_copy">העתקת הסיכום</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
