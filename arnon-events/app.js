@@ -290,6 +290,7 @@
     L.push('───────────────────────────────');L.push(t('sm_generated')+' · '+new Date().toLocaleDateString(cur==='he'?'he-IL':'en-GB'));return L.join('\n');}
 
   /* ---------- Submit to Supabase ---------- */
+  function uuid(){ if(window.crypto&&crypto.randomUUID)return crypto.randomUUID(); var b=(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(new Uint8Array(16)):null; if(!b){b=[];for(var i=0;i<16;i++)b[i]=Math.floor(Math.random()*256);} b[6]=(b[6]&0x0f)|0x40; b[8]=(b[8]&0x3f)|0x80; function x(n){return (n+0x100).toString(16).slice(1);} return x(b[0])+x(b[1])+x(b[2])+x(b[3])+'-'+x(b[4])+x(b[5])+'-'+x(b[6])+x(b[7])+'-'+x(b[8])+x(b[9])+'-'+x(b[10])+x(b[11])+x(b[12])+x(b[13])+x(b[14])+x(b[15]); }
   function buildPayload(){return {
     lang:cur, event_name:v('evName'), org_name:v('orgName')||null, event_type:selv('evType'),
     contact_name:v('contactName')||null, contact_phone:v('contactPhone')||null, contact_email:v('contactMail')||null,
@@ -322,9 +323,10 @@
     if(!form.checkValidity()){form.reportValidity();var inv=form.querySelector(':invalid');if(inv)inv.scrollIntoView({behavior:'smooth',block:'center'});return;}
     setSubmitting(true,t('sub_saving'));
     try{
-      var ins=await sb.from('events').insert(buildPayload()).select('id').single();
+      var eventId=uuid();
+      var payload=buildPayload(); payload.id=eventId;
+      var ins=await sb.from('events').insert(payload);
       if(ins.error) throw ins.error;
-      var eventId=ins.data.id;
 
       // speakers one-by-one to map decks
       var blocks=[].slice.call(speakerList.querySelectorAll('.speaker'));
@@ -335,10 +337,11 @@
         var row={event_id:eventId,position:i+1,name:g('.sp-name'),role:g('.sp-role'),topic:g('.sp-topic'),time:g('.sp-time'),duration:(function(){var d=g('.sp-dur');return d?parseInt(d,10):null;})(),mic:sp.querySelector('.sp-mic').value,attendance:sp.querySelector('.sp-zoom').value,has_deck:sp.querySelector('.sp-hasdeck').checked,note:g('.sp-note')};
         // skip entirely empty speaker blocks
         if(!row.name&&!row.role&&!row.topic&&!row.time&&!row.duration&&!row.note&&!row.has_deck) continue;
-        var sr=await sb.from('event_speakers').insert(row).select('id').single();
+        var speakerId=uuid(); row.id=speakerId;
+        var sr=await sb.from('event_speakers').insert(row);
         if(sr.error) throw sr.error;
         var dfi=sp.querySelector('.sp-deck');
-        if(row.has_deck&&dfi&&dfi.files&&dfi.files[0]) deckTasks.push({file:dfi.files[0],kind:'deck',screen:null,speakerId:sr.data.id});
+        if(row.has_deck&&dfi&&dfi.files&&dfi.files[0]) deckTasks.push({file:dfi.files[0],kind:'deck',screen:null,speakerId:speakerId});
       }
 
       // schedule
