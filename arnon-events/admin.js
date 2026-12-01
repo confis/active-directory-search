@@ -178,8 +178,12 @@
     html+='<div class="sec"><h3>קבצים ('+files.length+')</h3>';
     if(!files.length) html+='<div class="note2" style="color:var(--muted);font-size:.86rem">לא צורפו קבצים.</div>';
     else{ html+='<div class="files" id="dFiles">'+files.map(function(f){
-        var sub=(FILE_KIND[f.kind]||f.kind||'')+(f.screen_id?' · '+lab(f.screen_id):'')+(f.size?' · '+(f.size/1048576).toFixed(1)+'MB':'');
-        return '<div class="file-row"><div class="fic">📎</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub)+'</div></div><button class="btn ghost sm dl" data-path="'+esc(f.storage_path)+'">הורדה</button></div>';
+        var sub=(FILE_KIND[f.kind]||f.kind||'')+(f.screen_id?' · '+lab(f.screen_id):'');
+        if(f.link_url){
+          return '<div class="file-row"><div class="fic">🔗</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.link_url)+'</div><div class="fsub">'+esc(sub+' · קישור חיצוני')+'</div></div><a class="btn ghost sm" href="'+esc(f.link_url)+'" target="_blank" rel="noopener">פתיחה</a></div>';
+        }
+        var sub2=sub+(f.size?' · '+(f.size/1048576).toFixed(1)+'MB':'');
+        return '<div class="file-row"><div class="fic">📎</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub2)+'</div></div><button class="btn ghost sm dl" data-path="'+esc(f.storage_path)+'">הורדה</button></div>';
       }).join('')+'</div>'; }
     html+='</div>';
 
@@ -198,7 +202,7 @@
     });
     $('dDelete').addEventListener('click',async function(){
       if($('dDelete').getAttribute('data-confirm')!=='1'){$('dDelete').setAttribute('data-confirm','1');$('dDelete').textContent='לחצו שוב לאישור מחיקה';return;}
-      var paths=files.map(function(f){return f.storage_path;});
+      var paths=files.filter(function(f){return f.storage_path;}).map(function(f){return f.storage_path;});
       if(paths.length) await sb.storage.from(BUCKET).remove(paths);
       var r=await sb.from('events').delete().eq('id',id);
       if(r.error){toast('שגיאה במחיקה: '+r.error.message);return;}

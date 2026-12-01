@@ -36,7 +36,7 @@
       uni_title:"נכסים למסכי 16:9 (4 מסכי אולם + טלוויזיית לובי)", f_logo:"לוגו / שקופית פתיחה", f_mainDeck:"מצגת ראשית", f_loop:"וידאו / לופ רקע (אופציונלי)",
       uni_portrait:"מסך אנכי בלובי", f_portraitAsset:"נכס אנכי (תמונה / וידאו)", f_portraitNote:"הערה למסך האנכי", ph_portraitNote:"תוכן, טקסט או הנחיה",
       f_mediaNotes:"הערות כלליות למדיה", ph_mediaNotes:"סדר הצגה, מעברים, מתי להחליף שקופית וכו׳",
-      choose_file:"בחרו קובץ", choose_files:"בחרו קבצים",
+      choose_file:"בחרו קובץ", choose_files:"בחרו קבצים", or_link:"או הדבק קישור (Drive / Dropbox)…",
       sc_contentType:"סוג תוכן", sc_mediaFile:"קובץ מדיה", sc_note:"הערה", ph_scNote:"תוכן / הנחיה למסך זה",
       ct_welcome:"שקופית פתיחה / ברוכים הבאים", ct_logo:"לוגו", ct_deck:"מצגת", ct_video:"וידאו / לופ", ct_bg:"תמונת רקע", ct_none:"ללא תוכן",
       scr_hall1:"אולם · מסך 1", scr_hall2:"אולם · מסך 2", scr_hall3:"אולם · מסך 3", scr_hall4:"אולם · מסך 4", scr_lobbyTv:"לובי · טלוויזיה", scr_lobbyPortrait:"לובי · מסך אנכי",
@@ -96,7 +96,7 @@
       uni_title:"Assets for 16:9 screens (4 hall + lobby TV)", f_logo:"Logo / opening slide", f_mainDeck:"Main presentation", f_loop:"Background video / loop (optional)",
       uni_portrait:"Vertical lobby screen", f_portraitAsset:"Vertical asset (image / video)", f_portraitNote:"Note for the vertical screen", ph_portraitNote:"Content, text or direction",
       f_mediaNotes:"General media notes", ph_mediaNotes:"Display order, transitions, when to change slides, etc.",
-      choose_file:"Choose file", choose_files:"Choose files",
+      choose_file:"Choose file", choose_files:"Choose files", or_link:"Or paste a link (Drive / Dropbox)…",
       sc_contentType:"Content type", sc_mediaFile:"Media file", sc_note:"Note", ph_scNote:"Content / direction for this screen",
       ct_welcome:"Opening slide / welcome", ct_logo:"Logo", ct_deck:"Presentation", ct_video:"Video / loop", ct_bg:"Background image", ct_none:"No content",
       scr_hall1:"Hall · Screen 1", scr_hall2:"Hall · Screen 2", scr_hall3:"Hall · Screen 3", scr_hall4:"Hall · Screen 4", scr_lobbyTv:"Lobby · TV", scr_lobbyPortrait:"Lobby · Vertical screen",
@@ -196,7 +196,7 @@
       '<div class="field"><label class="lbl" data-i18n="sc_contentType">סוג תוכן</label><select class="sc-type">'+opts+'</select></div>'+
       '<div class="file" style="margin-top:.6rem"><label class="lbl" for="file_'+s.id+'" data-i18n="sc_mediaFile">קובץ מדיה</label>'+
       '<label class="drop" for="file_'+s.id+'"><span class="ic">⬆️</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="dim">'+s.dim+'</span></span></label>'+
-      '<input type="file" id="file_'+s.id+'" class="sc-file" accept="image/*,video/*,.pdf,.ppt,.pptx"><div class="names"></div></div>'+
+      '<input type="file" id="file_'+s.id+'" class="sc-file" accept="image/*,video/*,.pdf,.ppt,.pptx"><div class="names"></div><input type="url" class="linkin sc-link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>'+
       '<div class="field" style="margin-top:.6rem"><label class="lbl" data-i18n="sc_note">הערה</label><input class="sc-note" data-ph="ph_scNote" placeholder=""></div>';
     grid.appendChild(el);
   });})();
@@ -220,7 +220,7 @@
       '<div class="field full"><div class="choices"><label class="pill"><input type="checkbox" class="sp-hasdeck"><span data-i18n="sp_hasdeck">יש מצגת לדובר זה</span></label></div></div>'+
       '<div class="field full sp-deckwrap" hidden><div class="file"><label class="lbl" data-i18n="f_spDeck">קובץ המצגת</label>'+
       '<label class="drop"><span class="ic">📊</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="note2">PPTX / PDF</span></span>'+
-      '<input type="file" class="sp-deck" accept=".pdf,.ppt,.pptx,.key"></label><div class="names"></div></div></div>'+
+      '<input type="file" class="sp-deck" accept=".pdf,.ppt,.pptx,.key"></label><div class="names"></div><input type="url" class="linkin sp-decklink" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div></div>'+
       '<div class="field full"><label class="lbl" data-i18n="f_spNote">הערה</label><input class="sp-note" data-ph="ph_spNote" placeholder=""></div>'+
       '</div>';
     speakerList.appendChild(el);return el;
@@ -330,7 +330,7 @@
 
       // speakers one-by-one to map decks
       var blocks=[].slice.call(speakerList.querySelectorAll('.speaker'));
-      var deckTasks=[];
+      var deckTasks=[]; var linkRows=[];
       for(var i=0;i<blocks.length;i++){
         var sp=blocks[i];
         var g=function(c){var el=sp.querySelector(c);return el?(el.value||'').trim():null;};
@@ -342,6 +342,8 @@
         if(sr.error) throw sr.error;
         var dfi=sp.querySelector('.sp-deck');
         if(row.has_deck&&dfi&&dfi.files&&dfi.files[0]) deckTasks.push({file:dfi.files[0],kind:'deck',screen:null,speakerId:speakerId});
+        var splink=sp.querySelector('.sp-decklink'); var spl=splink&&(splink.value||'').trim();
+        if(row.has_deck&&spl) linkRows.push({event_id:eventId,speaker_id:speakerId,kind:'deck',screen_id:null,link_url:spl,filename:spl});
       }
 
       // schedule
@@ -355,8 +357,16 @@
       else { addFiles($('uLogo'),'logo',null); addFiles($('uDeck'),'main_deck',null); addFiles($('uLoop'),'loop',null); addFiles($('uPortrait'),'portrait',null); }
       addFiles($('musicFile'),'music',null);
 
+      // external links (for files too large to upload)
+      function addLink(id,kind,screen){ var el=$(id); var u=el&&(el.value||'').trim(); if(u) linkRows.push({event_id:eventId,speaker_id:null,kind:kind,screen_id:screen||null,link_url:u,filename:u}); }
+      if($('modePer').checked){ SCREENS.forEach(function(s){ var sc=document.querySelector('.screen[data-screen-id="'+s.id+'"] .sc-link'); var u=sc&&(sc.value||'').trim(); if(u) linkRows.push({event_id:eventId,speaker_id:null,kind:'screen',screen_id:s.id,link_url:u,filename:u}); }); }
+      else { addLink('uLogo_link','logo',null); addLink('uDeck_link','main_deck',null); addLink('uLoop_link','loop',null); addLink('uPortrait_link','portrait',null); }
+      addLink('musicFile_link','music',null);
+
       setProgress(0,tasks.length);
       for(var k=0;k<tasks.length;k++){ await uploadOne(eventId,tasks[k].file,tasks[k].kind,tasks[k].screen,tasks[k].speakerId); setProgress(k+1,tasks.length); }
+
+      if(linkRows.length){ var lri=await sb.from('event_files').insert(linkRows); if(lri.error) throw lri.error; }
 
       setSubmitting(false);
       try{localStorage.removeItem(KEY);}catch(_){}

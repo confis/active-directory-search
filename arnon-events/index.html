@@ -118,6 +118,7 @@
   .file input[type=file]{display:none}
   .file .names{font-size:.82rem;color:var(--ok);display:flex;flex-wrap:wrap;gap:.3rem .6rem;word-break:break-word}
   .file .names:empty{display:none}
+  .linkin{font-size:.85rem;padding:.48rem .6rem;border-style:dashed}
   .items{display:flex;flex-direction:column;gap:.85rem}
   .item{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);padding:.9rem;position:relative}
   .item .item-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
@@ -289,19 +290,19 @@
               <div class="sc-title"><span data-i18n="uni_title">נכסים למסכי 16:9 (4 מסכי אולם + טלוויזיית לובי)</span> <span class="dim">16:9</span></div>
               <div class="file"><label class="lbl" for="uLogo" data-i18n="f_logo">לוגו / שקופית פתיחה</label>
                 <label class="drop" for="uLogo"><span class="ic">🏷️</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="dim">1920×1080</span></span></label>
-                <input type="file" id="uLogo" accept="image/*,.pdf" multiple><div class="names"></div></div>
+                <input type="file" id="uLogo" accept="image/*,.pdf" multiple><div class="names"></div><input type="url" class="linkin" id="uLogo_link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>
               <div class="file"><label class="lbl" for="uDeck" data-i18n="f_mainDeck">מצגת ראשית</label>
                 <label class="drop" for="uDeck"><span class="ic">📊</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="note2">PPTX / PDF / Keynote</span></span></label>
-                <input type="file" id="uDeck" accept=".pdf,.ppt,.pptx,.key"><div class="names"></div></div>
+                <input type="file" id="uDeck" accept=".pdf,.ppt,.pptx,.key"><div class="names"></div><input type="url" class="linkin" id="uDeck_link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>
               <div class="file"><label class="lbl" for="uLoop" data-i18n="f_loop">וידאו / לופ רקע (אופציונלי)</label>
                 <label class="drop" for="uLoop"><span class="ic">🎞️</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="note2">MP4</span> <span class="dim">16:9</span></span></label>
-                <input type="file" id="uLoop" accept="video/*"><div class="names"></div></div>
+                <input type="file" id="uLoop" accept="video/*"><div class="names"></div><input type="url" class="linkin" id="uLoop_link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>
             </div>
             <div class="subcard">
               <div class="sc-title"><span data-i18n="uni_portrait">מסך אנכי בלובי</span> <span class="dim">823×1080</span></div>
               <div class="file"><label class="lbl" for="uPortrait" data-i18n="f_portraitAsset">נכס אנכי (תמונה / וידאו)</label>
                 <label class="drop" for="uPortrait"><span class="ic">📱</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="dim">823×1080</span></span></label>
-                <input type="file" id="uPortrait" accept="image/*,video/*"><div class="names"></div></div>
+                <input type="file" id="uPortrait" accept="image/*,video/*"><div class="names"></div><input type="url" class="linkin" id="uPortrait_link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>
               <div class="field"><label class="lbl" data-i18n="f_portraitNote">הערה למסך האנכי</label><input id="uPortraitNote" data-ph="ph_portraitNote" placeholder="תוכן, טקסט או הנחיה"></div>
             </div>
             <div class="field full"><label class="lbl" data-i18n="f_mediaNotes">הערות כלליות למדיה</label><textarea id="uNote" data-ph="ph_mediaNotes" placeholder="סדר הצגה, מעברים, מתי להחליף שקופית וכו׳"></textarea></div>
@@ -347,7 +348,7 @@
               </div>
               <div class="file"><label class="lbl" for="musicFile" data-i18n="f_musicFile">או העלאת קבצי מוזיקה</label>
                 <label class="drop" for="musicFile"><span class="ic">🎵</span><span class="txt"><b data-i18n="choose_files">בחרו קבצים</b> <span class="note2">MP3 / WAV</span></span></label>
-                <input type="file" id="musicFile" accept="audio/*" multiple><div class="names"></div></div>
+                <input type="file" id="musicFile" accept="audio/*" multiple><div class="names"></div><input type="url" class="linkin" id="musicFile_link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>
             </div>
           </div>
           <div class="field full"><label class="lbl" data-i18n="f_audioNotes">הערות שמע</label><textarea id="audioNote" data-ph="ph_audioNotes" placeholder="בקשות מיוחדות, חיבור למחשב נגינה, מיקום רמקולים וכו׳"></textarea></div>
