@@ -36,7 +36,9 @@
   h1,h2,h3{font-family:var(--f-display);margin:0;font-weight:700}
   .topbar{background:linear-gradient(145deg,var(--brand-ink),var(--brand) 70%);color:#f4f1ea}
   .topbar .inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:1rem;flex-wrap:wrap}
-  .brandmark{display:flex;align-items:center;gap:11px}
+  .brandmark{display:flex;align-items:center;gap:12px}
+  .brand-logo{height:48px;width:auto;display:block}
+  .admin-tag{font-family:var(--f-logo);font-weight:600;letter-spacing:.14em;font-size:.82rem;color:#dcb27f}
   .bm-main{font-family:var(--f-logo);font-weight:700;letter-spacing:.3em;font-size:1.3rem;color:#f4f1ea}
   .bm-sub{font-family:var(--f-logo);font-weight:600;letter-spacing:.18em;font-size:.56rem;color:#dcb27f;text-align:center;margin-top:2px}
   .bm-text{display:flex;flex-direction:column;line-height:1}
@@ -129,8 +131,8 @@
 <div class="topbar">
   <div class="wrap inner">
     <div class="brandmark">
-      <svg id="sunburst" viewBox="-50 -50 100 100" width="34" height="34" aria-hidden="true"></svg>
-      <div class="bm-text"><span class="bm-main">ARNON</span><span class="bm-sub">ניהול אירועים</span></div>
+      <img src="./arnon-logo.png" alt="ARNON" class="brand-logo">
+      <span class="admin-tag">ניהול אירועים</span>
     </div>
     <div id="userBox" hidden style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
       <span id="userEmail" style="font-size:.85rem;color:rgba(244,241,234,.85)"></span>
