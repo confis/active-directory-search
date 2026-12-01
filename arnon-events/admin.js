@@ -1,7 +1,7 @@
 (function(){
   "use strict";
   var SB_URL='https://bsqwseurljepckllgbhw.supabase.co';
-  var SB_KEY='sb_publishable_kunHG4J49qMDrvOILryavA_mjSYAcz4';
+  var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzcXdzZXVybGplcGNrbGxnYmh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzIyNTMsImV4cCI6MjExMTY0ODI1M30.XeF3kGKdiYuaIDyMV1a-0TddHIp0vAzVzyHzm_CXQxw';
   var sb=window.supabase.createClient(SB_URL,SB_KEY);
   var BUCKET='event-media';
   var $=function(id){return document.getElementById(id);};
