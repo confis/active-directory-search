@@ -174,7 +174,7 @@
   form.addEventListener('change',function(e){var el=e.target;
     if(el&&el.type==='file'){
       var box=el.closest('.file')&&el.closest('.file').querySelector('.names');
-      if(box){ box.textContent = (el.files&&el.files.length)?[].map.call(el.files,function(f){return '✓ '+f.name+(f.size>SUPA_MAX?' ('+(f.size/1048576).toFixed(0)+'MB)':'');}).join('   '):''; }
+      if(box){ box.textContent = (el.files&&el.files.length)?[].map.call(el.files,function(f){return '✓ '+f.name;}).join('   '):''; }
     }
     scheduleSave();
   });
@@ -324,17 +324,10 @@
     return pres.data.key;
   }
   async function uploadOne(eventId,file,kind,screen,speakerId,onprog){
-    if(file.size>SUPA_MAX){
-      var key=await uploadToB2(eventId,file,onprog);
-      var insb=await sb.from('event_files').insert({event_id:eventId,speaker_id:speakerId||null,kind:kind,screen_id:screen||null,storage:'b2',storage_path:key,filename:file.name,size:file.size,mime:file.type||null});
-      if(insb.error) throw insb.error;
-      return;
-    }
-    var path=eventId+'/'+kind+(screen?'-'+screen:'')+'-'+Date.now()+'-'+safeName(file.name);
-    var up=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
-    if(up.error) throw up.error;
-    var ins=await sb.from('event_files').insert({event_id:eventId,speaker_id:speakerId||null,kind:kind,screen_id:screen||null,storage:'supabase',storage_path:path,filename:file.name,size:file.size,mime:file.type||null});
-    if(ins.error) throw ins.error;
+    // all files go to Backblaze B2
+    var key=await uploadToB2(eventId,file,onprog);
+    var insb=await sb.from('event_files').insert({event_id:eventId,speaker_id:speakerId||null,kind:kind,screen_id:screen||null,storage:'b2',storage_path:key,filename:file.name,size:file.size,mime:file.type||null});
+    if(insb.error) throw insb.error;
   }
 
   function setSubmitting(on,msg){ $('submitOverlay').hidden=!on; document.body.style.overflow=on?'hidden':''; if(msg)$('subTitle').textContent=msg; if(!on){$('subProg').hidden=true;$('subMsg').textContent='';} $('submitBtn').disabled=on; }
