@@ -183,6 +183,9 @@
           return '<div class="file-row"><div class="fic">🔗</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.link_url)+'</div><div class="fsub">'+esc(sub+' · קישור חיצוני')+'</div></div><a class="btn ghost sm" href="'+esc(f.link_url)+'" target="_blank" rel="noopener">פתיחה</a></div>';
         }
         var sub2=sub+(f.size?' · '+(f.size/1048576).toFixed(1)+'MB':'');
+        if(f.storage==='b2'){
+          return '<div class="file-row"><div class="fic">☁️</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub2+' · B2')+'</div></div><button class="btn ghost sm dlb2" data-key="'+esc(f.storage_path)+'">הורדה</button></div>';
+        }
         return '<div class="file-row"><div class="fic">📎</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub2)+'</div></div><button class="btn ghost sm dl" data-path="'+esc(f.storage_path)+'">הורדה</button></div>';
       }).join('')+'</div>'; }
     html+='</div>';
@@ -202,8 +205,10 @@
     });
     $('dDelete').addEventListener('click',async function(){
       if($('dDelete').getAttribute('data-confirm')!=='1'){$('dDelete').setAttribute('data-confirm','1');$('dDelete').textContent='לחצו שוב לאישור מחיקה';return;}
-      var paths=files.filter(function(f){return f.storage_path;}).map(function(f){return f.storage_path;});
-      if(paths.length) await sb.storage.from(BUCKET).remove(paths);
+      var supaPaths=files.filter(function(f){return f.storage_path && f.storage!=='b2';}).map(function(f){return f.storage_path;});
+      var b2keys=files.filter(function(f){return f.storage_path && f.storage==='b2';}).map(function(f){return f.storage_path;});
+      if(supaPaths.length) await sb.storage.from(BUCKET).remove(supaPaths);
+      for(var bi=0;bi<b2keys.length;bi++){ try{ await sb.functions.invoke('b2-presign',{body:{action:'delete',key:b2keys[bi]}}); }catch(e){} }
       var r=await sb.from('events').delete().eq('id',id);
       if(r.error){toast('שגיאה במחיקה: '+r.error.message);return;}
       ALL=ALL.filter(function(x){return x.id!==id;});closeDetail();renderStats();render();toast('האירוע נמחק');
@@ -214,6 +219,14 @@
         var r=await sb.storage.from(BUCKET).createSignedUrl(p,3600);btn.disabled=false;
         if(r.error||!r.data){toast('שגיאה בהורדה: '+(r.error?r.error.message:''));return;}
         window.open(r.data.signedUrl,'_blank');
+      });
+    });
+    [].forEach.call($('dBody').querySelectorAll('.dlb2'),function(btn){
+      btn.addEventListener('click',async function(){
+        var key=btn.getAttribute('data-key');btn.disabled=true;
+        var r=await sb.functions.invoke('b2-presign',{body:{action:'download',key:key}});btn.disabled=false;
+        if(r.error||!r.data||!r.data.url){toast('שגיאה בהורדה'+(r.data&&r.data.error?': '+r.data.error:''));return;}
+        window.open(r.data.url,'_blank');
       });
     });
   }

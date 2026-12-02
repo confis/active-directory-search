@@ -61,7 +61,7 @@
       success_title:"ההגשה נשלחה!", success_msg:"תודה — קיבלנו את פרטי האירוע. נחזור אליכם לאישור.", success_ref:"מספר אסמכתא",
       btn_copySummary:"העתקת סיכום", btn_new:"הגשה חדשה",
       toast_copied:"הסיכום הועתק ✓", toast_copyManual:"בחרו את הטקסט והעתיקו ידנית", toast_reset:"הטופס אופס", toast_endLimit:"שעת הסיום מוגבלת עד 21:00",
-      err_submit:"שגיאה בשליחה: ", err_fileBig:"קובץ חורג מ-50MB: ",
+      err_submit:"שגיאה בשליחה: ", err_fileBig:"קובץ חורג מ-50MB: ", err_b2cfg:"העלאת הקובץ הגדול נכשלה (שירות האחסון לקבצים גדולים עדיין לא מחובר). בינתיים העלו אותו ל-Drive והדביקו קישור.",
       sm_title:"סיכום הפקת אירוע — אולם ולובי ארנון", sm_speakers:"דוברים", sm_noName:"(ללא שם)",
       sm_topic:"נושא", sm_time:"שעה", sm_dur:"משך", sm_min:"דק׳", sm_mic:"מיקרופון", sm_deck:"מצגת", sm_yes:"כן", sm_no:"לא", sm_note:"הערה",
       sm_mode:"מצב", sm_welcome:"טקסט פתיחה", sm_logo:"לוגו / פתיחה", sm_mainDeck:"מצגת ראשית", sm_video:"וידאו / לופ", sm_portrait:"מסך אנכי", sm_noFile:"(ללא קובץ)", sm_mediaNotes:"הערות מדיה", sm_file:"קובץ",
@@ -121,7 +121,7 @@
       success_title:"Submission sent!", success_msg:"Thank you — we received your event details and will get back to you to confirm.", success_ref:"Reference",
       btn_copySummary:"Copy summary", btn_new:"New submission",
       toast_copied:"Summary copied ✓", toast_copyManual:"Select the text and copy manually", toast_reset:"Form reset", toast_endLimit:"End time is limited to 21:00",
-      err_submit:"Submit error: ", err_fileBig:"File exceeds 50MB: ",
+      err_submit:"Submit error: ", err_fileBig:"File exceeds 50MB: ", err_b2cfg:"Large-file upload failed (large-file storage isn't connected yet). For now upload it to Drive and paste a link.",
       sm_title:"Event Production Summary — Arnon Hall & Lobby", sm_speakers:"Speakers", sm_noName:"(no name)",
       sm_topic:"Topic", sm_time:"Time", sm_dur:"Duration", sm_min:"min", sm_mic:"Mic", sm_deck:"Presentation", sm_yes:"Yes", sm_no:"No", sm_note:"Note",
       sm_mode:"Mode", sm_welcome:"Welcome text", sm_logo:"Logo / opening", sm_mainDeck:"Main presentation", sm_video:"Video / loop", sm_portrait:"Vertical screen", sm_noFile:"(no file)", sm_mediaNotes:"Media notes", sm_file:"File",
@@ -169,13 +169,12 @@
   var toastEl=$('toast'),toastT;
   function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},2600);}
 
-  /* ---------- File names + size guard ---------- */
-  var MAX=52428800;
+  /* ---------- File names (files >50MB go to Backblaze B2) ---------- */
+  var SUPA_MAX=52428800; // 50MB: up to here -> Supabase, larger -> B2
   form.addEventListener('change',function(e){var el=e.target;
     if(el&&el.type==='file'){
-      for(var i=0;i<el.files.length;i++){ if(el.files[i].size>MAX){ toast(t('err_fileBig')+el.files[i].name); el.value=''; } }
       var box=el.closest('.file')&&el.closest('.file').querySelector('.names');
-      if(box){ box.textContent = (el.files&&el.files.length)?[].map.call(el.files,function(f){return '✓ '+f.name;}).join('   '):''; }
+      if(box){ box.textContent = (el.files&&el.files.length)?[].map.call(el.files,function(f){return '✓ '+f.name+(f.size>SUPA_MAX?' ('+(f.size/1048576).toFixed(0)+'MB)':'');}).join('   '):''; }
     }
     scheduleSave();
   });
@@ -307,11 +306,34 @@
 
   function safeName(n){return (n||'file').replace(/[^\w.\-]+/g,'_').slice(-80);}
 
-  async function uploadOne(eventId,file,kind,screen,speakerId){
+  function putWithProgress(url,file,onprog){
+    return new Promise(function(resolve,reject){
+      var xhr=new XMLHttpRequest();
+      xhr.open('PUT',url,true);
+      if(file.type) xhr.setRequestHeader('Content-Type',file.type);
+      xhr.upload.onprogress=function(e){ if(e.lengthComputable&&onprog) onprog(e.loaded,e.total); };
+      xhr.onload=function(){ (xhr.status>=200&&xhr.status<300)?resolve():reject(new Error('B2 HTTP '+xhr.status)); };
+      xhr.onerror=function(){ reject(new Error('B2 network error')); };
+      xhr.send(file);
+    });
+  }
+  async function uploadToB2(eventId,file,onprog){
+    var pres=await sb.functions.invoke('b2-presign',{body:{action:'upload',eventId:eventId,filename:file.name,contentType:file.type||''}});
+    if(pres.error || !pres.data || !pres.data.url){ throw new Error(t('err_b2cfg')); }
+    await putWithProgress(pres.data.url,file,onprog);
+    return pres.data.key;
+  }
+  async function uploadOne(eventId,file,kind,screen,speakerId,onprog){
+    if(file.size>SUPA_MAX){
+      var key=await uploadToB2(eventId,file,onprog);
+      var insb=await sb.from('event_files').insert({event_id:eventId,speaker_id:speakerId||null,kind:kind,screen_id:screen||null,storage:'b2',storage_path:key,filename:file.name,size:file.size,mime:file.type||null});
+      if(insb.error) throw insb.error;
+      return;
+    }
     var path=eventId+'/'+kind+(screen?'-'+screen:'')+'-'+Date.now()+'-'+safeName(file.name);
     var up=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
     if(up.error) throw up.error;
-    var ins=await sb.from('event_files').insert({event_id:eventId,speaker_id:speakerId||null,kind:kind,screen_id:screen||null,storage_path:path,filename:file.name,size:file.size,mime:file.type||null});
+    var ins=await sb.from('event_files').insert({event_id:eventId,speaker_id:speakerId||null,kind:kind,screen_id:screen||null,storage:'supabase',storage_path:path,filename:file.name,size:file.size,mime:file.type||null});
     if(ins.error) throw ins.error;
   }
 
@@ -364,7 +386,13 @@
       addLink('musicFile_link','music',null);
 
       setProgress(0,tasks.length);
-      for(var k=0;k<tasks.length;k++){ await uploadOne(eventId,tasks[k].file,tasks[k].kind,tasks[k].screen,tasks[k].speakerId); setProgress(k+1,tasks.length); }
+      for(var k=0;k<tasks.length;k++){
+        var cur=k;
+        await uploadOne(eventId,tasks[k].file,tasks[k].kind,tasks[k].screen,tasks[k].speakerId,function(loaded,total){
+          $('subMsg').textContent=t('sub_uploading')+' '+(cur+1)+'/'+tasks.length+' '+t('sub_files')+' · '+Math.round(loaded/total*100)+'%';
+        });
+        setProgress(k+1,tasks.length);
+      }
 
       if(linkRows.length){ var lri=await sb.from('event_files').insert(linkRows); if(lri.error) throw lri.error; }
 
