@@ -37,7 +37,7 @@
 
   /* ---------- Auth ---------- */
   function showLogin(){$('loginView').hidden=false;$('dashView').hidden=true;$('userBox').hidden=true;}
-  function showDash(session){$('loginView').hidden=true;$('dashView').hidden=false;$('userBox').hidden=false;$('userEmail').textContent=session.user.email;loadEvents();}
+  function showDash(session){var u=session.user;CURRENT=u;$('loginView').hidden=true;$('dashView').hidden=false;$('userBox').hidden=false;$('userEmail').textContent=u.email;var role=(u.app_metadata&&u.app_metadata.role)||'admin';$('manageUsersBtn').hidden=(role!=='superadmin');loadEvents();}
 
   sb.auth.getSession().then(function(r){ if(r.data&&r.data.session) showDash(r.data.session); else showLogin(); });
 
@@ -234,4 +234,53 @@
   $('dClose').addEventListener('click',closeDetail);
   $('detail').addEventListener('click',function(e){if(e.target===$('detail'))closeDetail();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('detail').hidden)closeDetail();});
+
+  /* ---------- Manage admins (super-admin only) ---------- */
+  var CURRENT=null;
+  function openUsers(){$('usersOverlay').hidden=false;document.body.style.overflow='hidden';loadUsers();}
+  function closeUsers(){$('usersOverlay').hidden=true;document.body.style.overflow='';}
+  $('manageUsersBtn').addEventListener('click',openUsers);
+  $('usersClose').addEventListener('click',closeUsers);
+  $('usersOverlay').addEventListener('click',function(e){if(e.target===$('usersOverlay'))closeUsers();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('usersOverlay').hidden)closeUsers();});
+
+  async function loadUsers(){
+    $('usersList').innerHTML='<div class="spinner"></div>';
+    var r=await sb.functions.invoke('admin-users',{body:{action:'list'}});
+    if(r.error||!r.data||!r.data.users){$('usersList').innerHTML='<div style="color:#c0603f">שגיאה בטעינת המשתמשים'+(r.data&&r.data.error?': '+esc(r.data.error):'')+'</div>';return;}
+    var users=r.data.users.sort(function(a,b){return (a.email||'').localeCompare(b.email||'');});
+    $('usersList').innerHTML=users.map(function(u){
+      var isSelf=CURRENT&&u.id===CURRENT.id;
+      var last=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleDateString('he-IL'):'טרם התחבר';
+      return '<div class="file-row"><div class="fmeta"><div class="fname">'+esc(u.email)+(isSelf?' · אתה':'')+'</div><div class="fsub">כניסה אחרונה: '+esc(last)+'</div></div>'+
+        '<select class="u-role" data-id="'+esc(u.id)+'"'+(isSelf?' disabled':'')+'><option value="admin"'+(u.role!=='superadmin'?' selected':'')+'>מנהל</option><option value="superadmin"'+(u.role==='superadmin'?' selected':'')+'>סופר-מנהל</option></select>'+
+        (isSelf?'':'<button class="btn danger sm u-del" data-id="'+esc(u.id)+'">מחיקה</button>')+'</div>';
+    }).join('');
+    [].forEach.call($('usersList').querySelectorAll('.u-role'),function(sel){
+      sel.addEventListener('change',async function(){
+        sel.disabled=true;
+        var r2=await sb.functions.invoke('admin-users',{body:{action:'setrole',id:sel.getAttribute('data-id'),role:sel.value}});
+        sel.disabled=false;
+        toast((r2.error||(r2.data&&r2.data.error))?'שגיאה בעדכון התפקיד':'התפקיד עודכן');
+      });
+    });
+    [].forEach.call($('usersList').querySelectorAll('.u-del'),function(btn){
+      btn.addEventListener('click',async function(){
+        if(btn.getAttribute('data-confirm')!=='1'){btn.setAttribute('data-confirm','1');btn.textContent='לחץ שוב לאישור';return;}
+        btn.disabled=true;
+        var r2=await sb.functions.invoke('admin-users',{body:{action:'delete',id:btn.getAttribute('data-id')}});
+        if(r2.error||(r2.data&&r2.data.error)){toast('שגיאה: '+((r2.data&&r2.data.error)||'מחיקה נכשלה'));btn.disabled=false;btn.textContent='מחיקה';return;}
+        toast('המנהל נמחק');loadUsers();
+      });
+    });
+  }
+
+  $('nuAdd').addEventListener('click',async function(){
+    var email=($('nuEmail').value||'').trim(), pass=$('nuPass').value||'', role=$('nuRole').value;
+    $('nuMsg').style.color='var(--muted)';$('nuMsg').textContent='מוסיף…';
+    var r=await sb.functions.invoke('admin-users',{body:{action:'create',email:email,password:pass,role:role}});
+    if(r.error||(r.data&&r.data.error)){$('nuMsg').style.color='#c0603f';$('nuMsg').textContent='שגיאה: '+((r.data&&r.data.error)||'ההוספה נכשלה');return;}
+    $('nuMsg').style.color='var(--ok)';$('nuMsg').textContent='המנהל נוסף בהצלחה ✓';
+    $('nuEmail').value='';$('nuPass').value='';loadUsers();
+  });
 })();

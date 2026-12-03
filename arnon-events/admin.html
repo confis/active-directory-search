@@ -136,6 +136,7 @@
     </div>
     <div id="userBox" hidden style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
       <span id="userEmail" style="font-size:.85rem;color:rgba(244,241,234,.85)"></span>
+      <button class="btn light sm" id="manageUsersBtn" hidden>ניהול מנהלים</button>
       <button class="btn light sm" id="refreshBtn">רענון</button>
       <button class="btn light sm" id="signOutBtn">יציאה</button>
     </div>
@@ -183,6 +184,27 @@
     <button type="button" class="del" id="dClose">✕</button>
   </div>
   <div class="sheet-body" id="dBody"></div>
+</div></div>
+
+<!-- Manage admins overlay -->
+<div class="overlay" id="usersOverlay" hidden><div class="sheet" style="max-width:640px">
+  <div class="sheet-head">
+    <div style="min-width:0"><h2>ניהול מנהלים</h2><div class="sub">הוספה, שינוי תפקיד ומחיקה של משתמשי צוות</div></div>
+    <button type="button" class="del" id="usersClose">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sec">
+      <h3>הוספת מנהל חדש</h3>
+      <div class="kv" style="grid-template-columns:1fr 1fr">
+        <div class="pair"><span class="k">אימייל</span><input id="nuEmail" type="email" placeholder="name@company.com" autocomplete="off"></div>
+        <div class="pair"><span class="k">סיסמה (8+ תווים)</span><input id="nuPass" type="text" placeholder="סיסמה זמנית" autocomplete="off"></div>
+        <div class="pair"><span class="k">תפקיד</span><select id="nuRole"><option value="admin">מנהל</option><option value="superadmin">סופר-מנהל</option></select></div>
+        <div class="pair" style="align-self:end"><button class="btn primary sm" id="nuAdd">הוספה</button></div>
+      </div>
+      <div id="nuMsg" style="margin-top:.5rem;font-size:.85rem;color:var(--muted)"></div>
+    </div>
+    <div class="sec"><h3>מנהלים קיימים</h3><div id="usersList"><div class="spinner"></div></div></div>
+  </div>
 </div></div>
 
 <div class="toast" id="toast"></div>
