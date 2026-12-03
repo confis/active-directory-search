@@ -114,6 +114,22 @@
     var fl=await sb.from('event_files').select('*').eq('event_id',id).order('created_at');
     var speakers=(sp.data||[]),sched=(sc.data||[]),files=(fl.data||[]);
 
+    // group files by owner
+    var bySpeaker={}, byScreen={}, general=[];
+    files.forEach(function(f){
+      if(f.speaker_id){ (bySpeaker[f.speaker_id]=bySpeaker[f.speaker_id]||[]).push(f); }
+      else if(f.kind==='screen'&&f.screen_id){ (byScreen[f.screen_id]=byScreen[f.screen_id]||[]).push(f); }
+      else general.push(f);
+    });
+    function fileRowHtml(f){
+      var sub=(FILE_KIND[f.kind]||f.kind||'')+(f.screen_id?' · '+lab(f.screen_id):'');
+      if(f.link_url) return '<div class="file-row"><div class="fic">🔗</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.link_url)+'</div><div class="fsub">'+esc(sub+' · קישור חיצוני')+'</div></div><a class="btn ghost sm" href="'+esc(f.link_url)+'" target="_blank" rel="noopener">פתיחה</a></div>';
+      var sub2=sub+(f.size?' · '+(f.size/1048576).toFixed(1)+'MB':'');
+      if(f.storage==='b2') return '<div class="file-row"><div class="fic">☁️</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub2+' · B2')+'</div></div><button class="btn ghost sm dlb2" data-key="'+esc(f.storage_path)+'">הורדה</button></div>';
+      return '<div class="file-row"><div class="fic">📎</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub2)+'</div></div><button class="btn ghost sm dl" data-path="'+esc(f.storage_path)+'">הורדה</button></div>';
+    }
+    function fileList(arr){ return (arr&&arr.length)?'<div class="files" style="margin-top:.45rem">'+arr.map(fileRowHtml).join('')+'</div>':''; }
+
     var html='';
     // Status + notes
     html+='<div class="sec"><h3>סטטוס וניהול</h3>';
@@ -137,17 +153,20 @@
       html+='<div class="sec"><h3>דוברים ('+speakers.length+')</h3>';
       speakers.forEach(function(s,i){
         var det=[];if(s.topic)det.push('נושא: '+s.topic);if(s.time)det.push('שעה: '+s.time);if(s.duration)det.push('משך: '+s.duration+' דק׳');if(s.mic)det.push('מיקרופון: '+lab(s.mic));if(s.attendance)det.push(lab(s.attendance));det.push('מצגת: '+yesno(s.has_deck));if(s.note)det.push('הערה: '+s.note);
-        html+='<div class="sp-card"><div class="sp-top"><span class="sp-name">'+(i+1)+'. '+esc(s.name||'(ללא שם)')+(s.role?' — '+esc(s.role):'')+'</span></div><div class="sp-det">'+esc(det.join(' · '))+'</div></div>';
+        html+='<div class="sp-card"><div class="sp-top"><span class="sp-name">'+(i+1)+'. '+esc(s.name||'(ללא שם)')+(s.role?' — '+esc(s.role):'')+'</span></div><div class="sp-det">'+esc(det.join(' · '))+'</div>'+fileList(bySpeaker[s.id])+'</div>';
       });
       html+='</div>';
     }
 
     // Screen content
+    var SCREEN_ORDER=['hall1','hall2','hall3','hall4','lobbyTv','lobbyPortrait'];
     html+='<div class="sec"><h3>תוכן למסכים</h3><div class="kv">'+
       kv('מצב',ev.media_mode==='per'?'תוכן נפרד לכל מסך':'תוכן אחיד לכל המסכים')+
       kv('טקסט פתיחה',ev.welcome_text,true)+
       (ev.media_mode!=='per'?kv('הערה למסך אנכי',ev.unified_portrait_note,true)+kv('הערות מדיה',ev.unified_media_notes,true):'')+
-      '</div></div>';
+      '</div>';
+    SCREEN_ORDER.forEach(function(sid){ if(byScreen[sid]&&byScreen[sid].length){ html+='<div style="margin-top:.6rem"><div class="k">'+esc(lab(sid))+'</div>'+fileList(byScreen[sid])+'</div>'; } });
+    html+='</div>';
 
     // Audio
     html+='<div class="sec"><h3>שמע ומיקרופונים</h3><div class="kv">'+
@@ -174,21 +193,9 @@
     // Free notes
     if(ev.free_notes) html+='<div class="sec"><h3>הערות ובקשות מיוחדות</h3><div class="v" style="white-space:pre-wrap">'+esc(ev.free_notes)+'</div></div>';
 
-    // Files
-    html+='<div class="sec"><h3>קבצים ('+files.length+')</h3>';
-    if(!files.length) html+='<div class="note2" style="color:var(--muted);font-size:.86rem">לא צורפו קבצים.</div>';
-    else{ html+='<div class="files" id="dFiles">'+files.map(function(f){
-        var sub=(FILE_KIND[f.kind]||f.kind||'')+(f.screen_id?' · '+lab(f.screen_id):'');
-        if(f.link_url){
-          return '<div class="file-row"><div class="fic">🔗</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.link_url)+'</div><div class="fsub">'+esc(sub+' · קישור חיצוני')+'</div></div><a class="btn ghost sm" href="'+esc(f.link_url)+'" target="_blank" rel="noopener">פתיחה</a></div>';
-        }
-        var sub2=sub+(f.size?' · '+(f.size/1048576).toFixed(1)+'MB':'');
-        if(f.storage==='b2'){
-          return '<div class="file-row"><div class="fic">☁️</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub2+' · B2')+'</div></div><button class="btn ghost sm dlb2" data-key="'+esc(f.storage_path)+'">הורדה</button></div>';
-        }
-        return '<div class="file-row"><div class="fic">📎</div><div class="fmeta"><div class="fname">'+esc(f.filename||f.storage_path)+'</div><div class="fsub">'+esc(sub2)+'</div></div><button class="btn ghost sm dl" data-path="'+esc(f.storage_path)+'">הורדה</button></div>';
-      }).join('')+'</div>'; }
-    html+='</div>';
+    // General media (logo, main presentation, loop, portrait, music, anything unmatched)
+    if(general.length) html+='<div class="sec"><h3>מדיה כללית</h3>'+fileList(general)+'</div>';
+    if(!files.length) html+='<div class="sec"><h3>קבצים</h3><div style="color:var(--muted);font-size:.86rem">לא צורפו קבצים.</div></div>';
 
     $('dBody').innerHTML=html;
 

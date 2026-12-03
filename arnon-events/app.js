@@ -31,7 +31,7 @@
       sp_hasdeck:"יש מצגת לדובר זה", f_spDeck:"קובץ המצגת", f_spNote:"הערה", ph_spNote:"בקשות מיוחדות לדובר זה",
       s4:"תוכן ומדיה למסכים", s4h:"6 מסכים: 4 באולם (16:9), טלוויזיה בלובי (16:9) ומסך אנכי בלובי (823×1080)",
       f_mediaMode:"איך לנהל את התוכן?", mode_uni:"תוכן אחיד לכל המסכים", mode_per:"תוכן נפרד לכל מסך",
-      media_note:"גם בתוכן אחיד — המסך האנכי בלובי מקבל נכס ייעודי, כי יחס הממדים שלו שונה.",
+      media_note:"ניתן להציג מדיה שונה על עד 3 מסכים באולם (כל אחד עם תוכן אחר); מעבר לכך המסכים יציגו תוכן זהה. גם בתוכן אחיד — המסך האנכי בלובי מקבל נכס ייעודי, כי יחס הממדים שלו שונה.",
       f_welcome:'טקסט מסך פתיחה / "ברוכים הבאים"', ph_welcome:"לדוגמה: ברוכים הבאים · כנס הלקוחות 2026",
       uni_title:"נכסים למסכי 16:9 (4 מסכי אולם + טלוויזיית לובי)", f_logo:"לוגו / שקופית פתיחה", f_mainDeck:"מצגת ראשית", f_loop:"וידאו / לופ רקע (אופציונלי)",
       uni_portrait:"מסך אנכי בלובי", f_portraitAsset:"נכס אנכי (תמונה / וידאו)", f_portraitNote:"הערה למסך האנכי", ph_portraitNote:"תוכן, טקסט או הנחיה",
@@ -91,7 +91,7 @@
       sp_hasdeck:"This speaker has a presentation", f_spDeck:"Presentation file", f_spNote:"Note", ph_spNote:"Special requests for this speaker",
       s4:"Screen content & media", s4h:"6 screens: 4 in the hall (16:9), lobby TV (16:9) and a vertical lobby screen (823×1080)",
       f_mediaMode:"How to manage content?", mode_uni:"Same content on all screens", mode_per:"Separate content per screen",
-      media_note:"Even with unified content, the vertical lobby screen gets a dedicated asset, because its aspect ratio is different.",
+      media_note:"Different media can be shown on up to 3 hall screens (each with its own content); beyond that, screens show identical content. Even with unified content, the vertical lobby screen gets a dedicated asset, because its aspect ratio is different.",
       f_welcome:'Welcome screen text', ph_welcome:"e.g. Welcome · Customer Conference 2026",
       uni_title:"Assets for 16:9 screens (4 hall + lobby TV)", f_logo:"Logo / opening slide", f_mainDeck:"Main presentation", f_loop:"Background video / loop (optional)",
       uni_portrait:"Vertical lobby screen", f_portraitAsset:"Vertical asset (image / video)", f_portraitNote:"Note for the vertical screen", ph_portraitNote:"Content, text or direction",
@@ -388,6 +388,9 @@
       }
 
       if(linkRows.length){ var lri=await sb.from('event_files').insert(linkRows); if(lri.error) throw lri.error; }
+
+      // notify the team (fire-and-forget; never blocks the submission)
+      try{ sb.functions.invoke('notify-new-event',{body:{id:eventId}}); }catch(_){}
 
       setSubmitting(false);
       try{localStorage.removeItem(KEY);}catch(_){}
