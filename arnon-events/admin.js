@@ -171,7 +171,7 @@
     // Audio
     html+='<div class="sec"><h3>שמע ומיקרופונים</h3><div class="kv">'+
       kv('מיקרופוני יד',ev.mic_hand)+kv('מיקרופוני דש / מדונה',ev.mic_lav)+kv('פודיום',lab(ev.podium))+
-      kv('קליקר',yesno(ev.clicker))+kv('מסך Confidence',yesno(ev.confidence_monitor))+
+      kv('קליקר',yesno(ev.clicker))+
       kv('מוזיקת רקע',yesno(ev.music))+
       (ev.music?kv('מתי',(ev.music_when||[]).map(lab).join(', '))+kv('סגנון',ev.music_style)+kv('פלייליסט',ev.music_link,true):'')+
       kv('הערות שמע',ev.audio_notes,true)+

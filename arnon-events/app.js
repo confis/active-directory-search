@@ -37,6 +37,7 @@
       uni_portrait:"מסך אנכי בלובי", f_portraitAsset:"נכס אנכי (תמונה / וידאו)", f_portraitNote:"הערה למסך האנכי", ph_portraitNote:"תוכן, טקסט או הנחיה",
       f_mediaNotes:"הערות כלליות למדיה", ph_mediaNotes:"סדר הצגה, מעברים, מתי להחליף שקופית וכו׳",
       choose_file:"בחרו קובץ", choose_files:"בחרו קבצים", or_link:"או הדבק קישור (Drive / Dropbox)…",
+      mirror14:"מסכים 1 ו-4 (אולם): תוכן זהה", err_ratio:"המדיה אינה מתאימה למידות המסך — נדרש יחס ",
       sc_contentType:"סוג תוכן", sc_mediaFile:"קובץ מדיה", sc_note:"הערה", ph_scNote:"תוכן / הנחיה למסך זה",
       ct_welcome:"שקופית פתיחה / ברוכים הבאים", ct_logo:"לוגו", ct_deck:"מצגת", ct_video:"וידאו / לופ", ct_bg:"תמונת רקע", ct_none:"ללא תוכן",
       scr_hall1:"אולם · מסך 1", scr_hall2:"אולם · מסך 2", scr_hall3:"אולם · מסך 3", scr_hall4:"אולם · מסך 4", scr_lobbyTv:"לובי · טלוויזיה", scr_lobbyPortrait:"לובי · מסך אנכי",
@@ -97,6 +98,7 @@
       uni_portrait:"Vertical lobby screen", f_portraitAsset:"Vertical asset (image / video)", f_portraitNote:"Note for the vertical screen", ph_portraitNote:"Content, text or direction",
       f_mediaNotes:"General media notes", ph_mediaNotes:"Display order, transitions, when to change slides, etc.",
       choose_file:"Choose file", choose_files:"Choose files", or_link:"Or paste a link (Drive / Dropbox)…",
+      mirror14:"Hall screens 1 & 4: same content", err_ratio:"Media doesn't fit the screen dimensions — required ratio ",
       sc_contentType:"Content type", sc_mediaFile:"Media file", sc_note:"Note", ph_scNote:"Content / direction for this screen",
       ct_welcome:"Opening slide / welcome", ct_logo:"Logo", ct_deck:"Presentation", ct_video:"Video / loop", ct_bg:"Background image", ct_none:"No content",
       scr_hall1:"Hall · Screen 1", scr_hall2:"Hall · Screen 2", scr_hall3:"Hall · Screen 3", scr_hall4:"Hall · Screen 4", scr_lobbyTv:"Lobby · TV", scr_lobbyPortrait:"Lobby · Vertical screen",
@@ -169,10 +171,33 @@
   var toastEl=$('toast'),toastT;
   function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},2600);}
 
-  /* ---------- File names (files >50MB go to Backblaze B2) ---------- */
-  var SUPA_MAX=52428800; // 50MB: up to here -> Supabase, larger -> B2
-  form.addEventListener('change',function(e){var el=e.target;
+  /* ---------- File names + screen-dimension validation ---------- */
+  var SUPA_MAX=52428800;
+  function fileRatio(file){
+    return new Promise(function(resolve){
+      if(/^image\//.test(file.type)){
+        var u=URL.createObjectURL(file),img=new Image();
+        img.onload=function(){resolve(img.naturalWidth/img.naturalHeight);URL.revokeObjectURL(u);};
+        img.onerror=function(){resolve(null);URL.revokeObjectURL(u);};
+        img.src=u;
+      } else if(/^video\//.test(file.type)){
+        var u2=URL.createObjectURL(file),v=document.createElement('video');
+        v.onloadedmetadata=function(){resolve(v.videoWidth/v.videoHeight);URL.revokeObjectURL(u2);};
+        v.onerror=function(){resolve(null);URL.revokeObjectURL(u2);};
+        v.src=u2;
+      } else resolve(null);
+    });
+  }
+  form.addEventListener('change',async function(e){
+    var el=e.target;
     if(el&&el.type==='file'){
+      var req=parseFloat(el.getAttribute('data-ratio')||'');
+      if(req && el.files && el.files.length){
+        for(var i=0;i<el.files.length;i++){
+          var r=await fileRatio(el.files[i]);
+          if(r!=null && Math.abs(r-req)/req>0.05){ toast(t('err_ratio')+el.getAttribute('data-dimlabel')); el.value=''; break; }
+        }
+      }
       var box=el.closest('.file')&&el.closest('.file').querySelector('.names');
       if(box){ box.textContent = (el.files&&el.files.length)?[].map.call(el.files,function(f){return '✓ '+f.name;}).join('   '):''; }
     }
@@ -184,6 +209,7 @@
   /* ---------- Reveals ---------- */
   function syncReveals(){var per=$('modePer').checked;$('perMedia').hidden=!per;$('unifiedMedia').hidden=per;$('musicBox').hidden=!$('music').checked;$('zoomBox').hidden=!$('zoom').checked;}
   ['modePer','modeUnified','music','zoom'].forEach(function(id){$(id).addEventListener('change',syncReveals);});
+  $('mirror14').addEventListener('change',function(){ var h4=document.querySelector('.screen[data-screen-id="hall4"]'); if(h4) h4.style.display=this.checked?'none':''; });
 
   /* ---------- Screens ---------- */
   var SCREENS=[{id:'hall1',key:'scr_hall1',dim:'16:9',ic:'🖥️'},{id:'hall2',key:'scr_hall2',dim:'16:9',ic:'🖥️'},{id:'hall3',key:'scr_hall3',dim:'16:9',ic:'🖥️'},{id:'hall4',key:'scr_hall4',dim:'16:9',ic:'🖥️'},{id:'lobbyTv',key:'scr_lobbyTv',dim:'16:9',ic:'📺'},{id:'lobbyPortrait',key:'scr_lobbyPortrait',dim:'823×1080',ic:'📱'}];
@@ -195,7 +221,7 @@
       '<div class="field"><label class="lbl" data-i18n="sc_contentType">סוג תוכן</label><select class="sc-type">'+opts+'</select></div>'+
       '<div class="file" style="margin-top:.6rem"><label class="lbl" for="file_'+s.id+'" data-i18n="sc_mediaFile">קובץ מדיה</label>'+
       '<label class="drop" for="file_'+s.id+'"><span class="ic">⬆️</span><span class="txt"><b data-i18n="choose_file">בחרו קובץ</b> <span class="dim">'+s.dim+'</span></span></label>'+
-      '<input type="file" id="file_'+s.id+'" class="sc-file" accept="image/*,video/*,.pdf,.ppt,.pptx"><div class="names"></div><input type="url" class="linkin sc-link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>'+
+      '<input type="file" id="file_'+s.id+'" class="sc-file" accept="image/*,video/*,.pdf,.ppt,.pptx" data-ratio="'+(s.dim==='16:9'?'1.7778':'0.762')+'" data-dimlabel="'+s.dim+'"><div class="names"></div><input type="url" class="linkin sc-link" data-ph="or_link" placeholder="או הדבק קישור (Drive / Dropbox)…"></div>'+
       '<div class="field" style="margin-top:.6rem"><label class="lbl" data-i18n="sc_note">הערה</label><input class="sc-note" data-ph="ph_scNote" placeholder=""></div>';
     grid.appendChild(el);
   });})();
@@ -328,6 +354,7 @@
     var key=await uploadToB2(eventId,file,onprog);
     var insb=await sb.from('event_files').insert({event_id:eventId,speaker_id:speakerId||null,kind:kind,screen_id:screen||null,storage:'b2',storage_path:key,filename:file.name,size:file.size,mime:file.type||null});
     if(insb.error) throw insb.error;
+    return key;
   }
 
   function setSubmitting(on,msg){ $('submitOverlay').hidden=!on; document.body.style.overflow=on?'hidden':''; if(msg)$('subTitle').textContent=msg; if(!on){$('subProg').hidden=true;$('subMsg').textContent='';} $('submitBtn').disabled=on; }
@@ -379,12 +406,21 @@
       addLink('musicFile_link','music',null);
 
       setProgress(0,tasks.length);
+      var hall1Up=null;
       for(var k=0;k<tasks.length;k++){
         var cur=k;
-        await uploadOne(eventId,tasks[k].file,tasks[k].kind,tasks[k].screen,tasks[k].speakerId,function(loaded,total){
+        var upKey=await uploadOne(eventId,tasks[k].file,tasks[k].kind,tasks[k].screen,tasks[k].speakerId,function(loaded,total){
           $('subMsg').textContent=t('sub_uploading')+' '+(cur+1)+'/'+tasks.length+' '+t('sub_files')+' · '+Math.round(loaded/total*100)+'%';
         });
+        if(tasks[k].kind==='screen'&&tasks[k].screen==='hall1') hall1Up={key:upKey,file:tasks[k].file};
         setProgress(k+1,tasks.length);
+      }
+
+      // mirror hall screens 1 & 4 (same content)
+      if($('modePer').checked && $('mirror14').checked){
+        if(hall1Up){ var mi=await sb.from('event_files').insert({event_id:eventId,kind:'screen',screen_id:'hall4',storage:'b2',storage_path:hall1Up.key,filename:hall1Up.file.name,size:hall1Up.file.size,mime:hall1Up.file.type||null}); if(mi.error) throw mi.error; }
+        var h1l=document.querySelector('.screen[data-screen-id="hall1"] .sc-link'); var h1lv=h1l&&(h1l.value||'').trim();
+        if(h1lv) linkRows.push({event_id:eventId,speaker_id:null,kind:'screen',screen_id:'hall4',link_url:h1lv,filename:h1lv});
       }
 
       if(linkRows.length){ var lri=await sb.from('event_files').insert(linkRows); if(lri.error) throw lri.error; }
