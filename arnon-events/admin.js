@@ -261,6 +261,7 @@
       var last=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleDateString('he-IL'):'טרם התחבר';
       return '<div class="file-row"><div class="fmeta"><div class="fname">'+esc(u.email)+(isSelf?' · אתה':'')+'</div><div class="fsub">כניסה אחרונה: '+esc(last)+'</div></div>'+
         '<select class="u-role" data-id="'+esc(u.id)+'"'+(isSelf?' disabled':'')+'><option value="admin"'+(u.role!=='superadmin'?' selected':'')+'>מנהל</option><option value="superadmin"'+(u.role==='superadmin'?' selected':'')+'>סופר-מנהל</option></select>'+
+        '<button class="btn ghost sm u-email" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">אימייל</button>'+
         '<button class="btn ghost sm u-pass" data-id="'+esc(u.id)+'">סיסמה</button>'+
         (isSelf?'':'<button class="btn danger sm u-del" data-id="'+esc(u.id)+'">מחיקה</button>')+'</div>';
     }).join('');
@@ -279,6 +280,18 @@
         var r2=await sb.functions.invoke('admin-users',{body:{action:'delete',id:btn.getAttribute('data-id')}});
         if(r2.error||(r2.data&&r2.data.error)){toast('שגיאה: '+((r2.data&&r2.data.error)||'מחיקה נכשלה'));btn.disabled=false;btn.textContent='מחיקה';return;}
         toast('המנהל נמחק');loadUsers();
+      });
+    });
+    [].forEach.call($('usersList').querySelectorAll('.u-email'),function(btn){
+      btn.addEventListener('click',async function(){
+        var ne=window.prompt('אימייל חדש:', btn.getAttribute('data-email')||'');
+        if(ne===null)return; ne=ne.trim().toLowerCase();
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){toast('אימייל לא תקין');return;}
+        btn.disabled=true;
+        var r2=await sb.functions.invoke('admin-users',{body:{action:'setemail',id:btn.getAttribute('data-id'),email:ne}});
+        btn.disabled=false;
+        if(r2.error||(r2.data&&r2.data.error)){toast('שגיאה: '+((r2.data&&r2.data.error)||'עדכון נכשל'));return;}
+        toast('האימייל עודכן ✓');loadUsers();
       });
     });
     [].forEach.call($('usersList').querySelectorAll('.u-pass'),function(btn){
